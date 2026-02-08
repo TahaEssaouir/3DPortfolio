@@ -5,7 +5,6 @@ import { useGSAP } from "@gsap/react";
 import { FaLinkedinIn, FaGithub, FaWhatsapp, FaEnvelope } from "react-icons/fa";
 import DecryptedText from "./DecryptedText";
 
-
 gsap.registerPlugin(ScrollTrigger);
 
 const LINKS = [
@@ -21,27 +20,54 @@ const CONTACTS = [
     href: "https://www.linkedin.com/in/taha-essaouir-26228a168/",
     external: true,
     Icon: FaLinkedinIn,
+    tw: {
+      ring: "focus-visible:ring-[#0A66C2]/40",
+      pill: "group-hover:bg-[#0A66C2]/10 group-hover:border-[#0A66C2]/50",
+      icon: "group-hover:text-[#0A66C2]",
+      text: "group-hover:text-[#0A66C2]",
+      textMuted: "group-hover:text-[#0A66C2]/70",
+    },
   },
   {
     label: "GitHub",
     href: "https://github.com/TahaEssaouir",
     external: true,
     Icon: FaGithub,
+    tw: {
+      ring: "focus-visible:ring-[#181717]/35",
+      pill: "group-hover:bg-[#181717]/10 group-hover:border-[#181717]/40",
+      icon: "group-hover:text-[#181717]",
+      text: "group-hover:text-[#181717]",
+      textMuted: "group-hover:text-[#181717]/70",
+    },
   },
   {
     label: "WhatsApp",
-    href: "https://wa.me/2126XXXXXXXX", // ⚠️ remplace par ton numéro
+    href: "https://wa.me/2126XXXXXXXX",
     external: true,
     Icon: FaWhatsapp,
+    tw: {
+      ring: "focus-visible:ring-[#25D366]/40",
+      pill: "group-hover:bg-[#25D366]/10 group-hover:border-[#25D366]/55",
+      icon: "group-hover:text-[#25D366]",
+      text: "group-hover:text-[#25D366]",
+      textMuted: "group-hover:text-[#25D366]/70",
+    },
   },
   {
     label: "Email",
     href: "mailto:tessaouir@gmail.com",
     external: false,
     Icon: FaEnvelope,
+    tw: {
+      ring: "focus-visible:ring-[#EA4335]/35",
+      pill: "group-hover:bg-[#EA4335]/10 group-hover:border-[#EA4335]/50",
+      icon: "group-hover:text-[#EA4335]",
+      text: "group-hover:text-[#EA4335]",
+      textMuted: "group-hover:text-[#EA4335]/70",
+    },
   },
 ];
-
 
 
 const Header = () => {
@@ -58,13 +84,16 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeContact, setActiveContact] = useState(null);
   const [activeSection, setActiveSection] = useState("#home");
+
   const menuBtnRef = useRef(null);
   const closeBtnRef = useRef(null);
 
+  // sync ref
   useEffect(() => {
     menuOpenRef.current = menuOpen;
   }, [menuOpen]);
 
+  // lock scroll when menu is open
   useEffect(() => {
     const prev = document.body.style.overflow;
     if (menuOpen) document.body.style.overflow = "hidden";
@@ -90,6 +119,7 @@ const Header = () => {
     else openMenu();
   };
 
+  // close on ESC
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === "Escape" && menuOpenRef.current) closeMenu();
@@ -99,19 +129,15 @@ const Header = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // active section observer
   useEffect(() => {
-    const sections = LINKS.map((l) => document.querySelector(l.href)).filter(
-      Boolean
-    );
-
-    if (!sections.length) return undefined;
+    const sections = LINKS.map((l) => document.querySelector(l.href)).filter(Boolean);
+    if (!sections.length) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(`#${entry.target.id}`);
-          }
+          if (entry.isIntersecting) setActiveSection(`#${entry.target.id}`);
         });
       },
       { root: null, rootMargin: "-40% 0px -55% 0px", threshold: 0.1 }
@@ -121,7 +147,7 @@ const Header = () => {
     return () => sections.forEach((section) => observer.unobserve(section));
   }, []);
 
-  // Hover animation for menu/close buttons (GSAP)
+  // button hover (menu + close)
   useEffect(() => {
     const setupHover = (btn, mode) => {
       if (!btn) return null;
@@ -140,8 +166,8 @@ const Header = () => {
       if (mode === "menu") {
         hoverTl
           .to(btn, { rotation: -6, scale: 1.05 }, 0)
-          .to(top, { y: -2, rotation: 0, transformOrigin: "50% 50%" }, 0)
-          .to(bottom, { y: 2, rotation: 0, transformOrigin: "50% 50%" }, 0);
+          .to(top, { y: -2 }, 0)
+          .to(bottom, { y: 2 }, 0);
       } else {
         hoverTl
           .to(btn, { rotation: 90, scale: 1.06 }, 0)
@@ -170,18 +196,20 @@ const Header = () => {
     const cleanupClose = setupHover(closeBtnRef.current, "close");
 
     return () => {
-      if (cleanupMenu) cleanupMenu();
-      if (cleanupClose) cleanupClose();
+      cleanupMenu?.();
+      cleanupClose?.();
     };
-  }, [menuBtnRef, closeBtnRef]);
+  }, []);
 
   useGSAP(
     () => {
       const nav = navRef.current;
       const overlay = overlayRef.current;
       const panel = panelRef.current;
+
       if (!nav || !overlay || !panel) return;
 
+      // initial nav entrance
       gsap.fromTo(
         nav,
         { y: -90, autoAlpha: 0 },
@@ -191,7 +219,6 @@ const Header = () => {
       const show = () => {
         if (!hiddenRef.current) return;
         hiddenRef.current = false;
-
         gsap.to(nav, {
           y: 0,
           autoAlpha: 1,
@@ -205,7 +232,6 @@ const Header = () => {
       const hide = () => {
         if (hiddenRef.current) return;
         hiddenRef.current = true;
-
         gsap.to(nav, {
           y: -110,
           autoAlpha: 0,
@@ -216,16 +242,14 @@ const Header = () => {
         });
       };
 
+      // menu initial state
       gsap.set(overlay, { autoAlpha: 0, pointerEvents: "none" });
       gsap.set(panel, { y: 18, autoAlpha: 0 });
+      gsap.set(panel, { perspective: 900 });
 
       const q = gsap.utils.selector(panel);
 
-      // ✅ Menu timeline (with 3D rotate for links)
-      // set perspective for nicer 3D effect
-      gsap.set(panel, { perspective: 800 });
-
-      // prepare button spans if available
+      // menu button bars -> X on open
       const btn = menuBtnRef.current;
       const btnSpans = btn ? btn.querySelectorAll("span") : [];
       if (btnSpans.length) gsap.set(btnSpans, { transformOrigin: "50% 50%" });
@@ -233,7 +257,6 @@ const Header = () => {
       const tl = gsap
         .timeline({ paused: true, defaults: { ease: "power3.out" } })
         .set(overlay, { pointerEvents: "auto" })
-        // animate button into X when opening
         .to(
           btnSpans,
           {
@@ -272,23 +295,20 @@ const Header = () => {
           "-=0.28"
         );
 
-      // when reversing the timeline, restore button to original parallel bars
+      // reverse complete cleanup + restore button bars
       tl.eventCallback("onReverseComplete", () => {
         gsap.set(overlay, { pointerEvents: "none" });
-        if (btnSpans.length)
+        if (btnSpans.length) {
           gsap.set(btnSpans, {
             rotation: 0,
             y: (i) => (i === 0 ? "-0.375rem" : "0.375rem"),
           });
-      });
-
-      tl.eventCallback("onReverseComplete", () => {
-        gsap.set(overlay, { pointerEvents: "none" });
+        }
       });
 
       tlRef.current = tl;
 
-      // ✅ Scroll trigger show/hide
+      // scroll show/hide
       const st = ScrollTrigger.create({
         start: 0,
         end: "max",
@@ -312,57 +332,49 @@ const Header = () => {
       });
 
       // =========================
-      // ✅ HOVER GSAP SUR LES LIENS
+      // ✅ HOVER ANIMATION LINKS (front/back slide)
       // =========================
-      const links = gsap.utils.toArray(q(".menu-link"));
+      const linkEls = gsap.utils.toArray(q(".menu-link"));
+      const hoverCleanups = [];
 
-      // init state (front/back + underline)
-      links.forEach((a) => {
+      linkEls.forEach((a) => {
         const front = a.querySelector(".menu-link-front");
         const back = a.querySelector(".menu-link-back");
-        const line = a.querySelector(".menu-underline");
+        const line = a.querySelector(".menu-underline"); // optional
 
-        if (!front || !back || !line) return;
+        if (!front || !back) return;
 
+        gsap.set(a, { transformOrigin: "0% 50%" });
         gsap.set(front, { yPercent: 0 });
         gsap.set(back, { yPercent: 115 });
-        gsap.set(line, {
-          scaleX: a.dataset.active === "true" ? 1 : 0,
-          transformOrigin: "0% 50%",
+
+        if (line) {
+          gsap.set(line, {
+            scaleX: a.dataset.active === "true" ? 1 : 0,
+            transformOrigin: "0% 50%",
+          });
+        }
+
+        const hoverTl = gsap.timeline({
+          paused: true,
+          defaults: { ease: "power3.out", duration: 0.28 },
         });
-      });
 
-      const cleanups = [];
-      links.forEach((a) => {
-        const front = a.querySelector(".menu-link-front");
-        const back = a.querySelector(".menu-link-back");
-        const line = a.querySelector(".menu-underline");
-        if (!front || !back || !line) return;
+        hoverTl
+          .to(front, { yPercent: -115 }, 0)
+          .to(back, { yPercent: 0 }, 0);
 
-        const hoverTl = gsap
-          .timeline({ paused: true, defaults: { ease: "power3.out" } })
-          .to(front, { yPercent: -115, duration: 0.35 }, 0)
-          .to(back, { yPercent: 0, duration: 0.35 }, 0)
-          .to(line, { scaleX: 1, duration: 0.28 }, 0.06);
+        if (line) hoverTl.to(line, { scaleX: 1, duration: 0.22, ease: "power2.out" }, 0);
 
         const onEnter = () => hoverTl.play();
-        const onLeave = () => {
-          hoverTl.reverse();
-          hoverTl.eventCallback("onReverseComplete", () => {
-            if (a.dataset.active === "true") {
-              gsap.set(line, { scaleX: 1 });
-            }
-          });
-        };
+        const onLeave = () => hoverTl.reverse();
 
         a.addEventListener("mouseenter", onEnter);
         a.addEventListener("mouseleave", onLeave);
-
-        // accessibilité clavier
         a.addEventListener("focus", onEnter);
         a.addEventListener("blur", onLeave);
 
-        cleanups.push(() => {
+        hoverCleanups.push(() => {
           a.removeEventListener("mouseenter", onEnter);
           a.removeEventListener("mouseleave", onLeave);
           a.removeEventListener("focus", onEnter);
@@ -372,14 +384,15 @@ const Header = () => {
       });
 
       return () => {
-        cleanups.forEach((fn) => fn());
         st.kill();
         tl.kill();
+        hoverCleanups.forEach((fn) => fn());
       };
     },
     { scope: rootRef }
   );
 
+  // keep underline / active effect synced if you enable underline later
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
@@ -429,37 +442,26 @@ const Header = () => {
             "relative h-12 w-12 rounded-xl",
             "backdrop-blur-md",
             "flex items-center justify-center",
-            "transition",
-            "cursor-pointer",
+            "transition cursor-pointer",
             navLight
               ? "border border-black/15 bg-black/5 hover:bg-black/10"
               : "border border-black/20 bg-white/10 hover:bg-black/15",
           ].join(" ")}
         >
-          <span
-            className={[
-              "absolute h-px w-5 -translate-y-1.5",
-              navLight ? "bg-black/90" : "bg-black/90",
-            ].join(" ")}
-          />
-          <span
-            className={[
-              "absolute h-px w-5 translate-y-1.5",
-              navLight ? "bg-black/90" : "bg-black/90",
-            ].join(" ")}
-          />
+          <span className="absolute h-px w-5 -translate-y-1.5 bg-black/90" />
+          <span className="absolute h-px w-5 translate-y-1.5 bg-black/90" />
         </button>
       </nav>
 
-      {/* OVERLAY MENU */}
+      {/* OVERLAY MENU (hidden by default to avoid flash) */}
       <div
         ref={overlayRef}
-        className="fixed inset-0 z-[60] bg-white/95 backdrop-blur-sm"
+        className="fixed inset-0 z-[60] bg-white/95 backdrop-blur-sm opacity-0 pointer-events-none"
         onClick={closeMenu}
         role="dialog"
         aria-modal="true"
       >
-          <div className="flex items-center justify-between px-10 py-6">
+        <div className="flex items-center justify-between px-10 py-6">
           <a
             href="#home"
             className="text-2xl font-bold tracking-tighter text-black cursor-pointer"
@@ -489,93 +491,125 @@ const Header = () => {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex flex-col items-center text-center">
+            {/* LINKS */}
             <div className="flex flex-col items-start gap-5 text-left self-center">
               {LINKS.map((l) => {
                 const isActive = activeSection === l.href;
+
                 return (
                   <a
                     key={l.href}
                     href={l.href}
                     onClick={closeMenu}
                     data-active={isActive}
-                    className={`menu-link cursor-pointer font-heading relative w-fit text-4xl md:text-5xl lg:text-6xl font-semibold leading-[0.9] outline-none ${
-                      isActive ? "text-black-600" : "text-black"
-                    }`}
+                    className={[
+                      "menu-link cursor-pointer font-heading relative w-fit",
+                      "text-4xl md:text-5xl lg:text-6xl font-semibold leading-[0.9] outline-none",
+                      "text-black",
+                    ].join(" ")}
                   >
                     {/* text slide */}
                     <span className="relative block overflow-hidden">
                       <span
-                        className={`menu-link-front block will-change-transform ${
-                          isActive ? "text-indigo-500" : "text-black"
-                        }`}
+                        className={[
+                          "menu-link-front pointer-events-none block will-change-transform",
+                          isActive ? "text-black/60" : "text-black",
+                        ].join(" ")}
                       >
                         {l.label}
                       </span>
+
                       <span
-                        className={`menu-link-back absolute left-0 top-0 block will-change-transform ${
-                          isActive ? "text-indigo-600" : "text-black/60"
-                        }`}
+                        className={[
+                          "menu-link-back pointer-events-none absolute left-0 top-0 block will-change-transform",
+                          isActive ? "text-black/60" : "text-black/60",
+                        ].join(" ")}
                       >
                         {l.label}
                       </span>
                     </span>
 
-                    {/* underline 
+                    {/* underline (optional) */}
+                    {/*
                     <span
-                      className={`menu-underline absolute left-0 -bottom-2 h-[3px] w-full will-change-transform ${
-                        isActive ? "bg-emerald-500" : "bg-black"
-                      }`}
-                    />*/}
+                      className={[
+                        "menu-underline absolute left-0 -bottom-2 h-[3px] w-full will-change-transform",
+                        isActive ? "bg-emerald-500" : "bg-black",
+                      ].join(" ")}
+                    />
+                    */}
                   </a>
                 );
               })}
             </div>
 
-            <div className="w-2/3 lg:w-1/2 h-px bg-black/10 my-3" aria-hidden="true" />
+            <div className="w-2/3 lg:w-1/2 h-px bg-black/10 my-6" aria-hidden="true" />
 
-            <div className="mt-3 flex flex-col items-center">
-              <div className="menu-meta font-heading text-black/50 text-sm uppercase tracking-widest mb-3">
-                  Social Network
-              </div>
+{/* CONTACTS */}
+<div className="mt-1 flex flex-col items-center">
+  <div className="menu-meta font-heading text-black/50 text-sm uppercase tracking-widest mb-3">
+    Social Network
+  </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-5">
-                {CONTACTS.map((c) => {
-                  const isActive = activeContact === c.label;
-                  return (
-                    <div key={c.label} className="flex items-center gap-3">
-                      <a
-                        href={c.href}
-                        target={c.external ? "_blank" : undefined}
-                        rel={c.external ? "noreferrer" : undefined}
-                        onClick={closeMenu}
-                        onMouseEnter={() => setActiveContact(c.label)}
-                        onMouseLeave={() => setActiveContact(null)}
-                        aria-label={c.label}
-                        className="menu-meta contact-link cursor-pointer inline-flex items-center justify-center text-black/80 hover:text-black transition outline-none"
-                      >
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-black/15 bg-black/5">
-                          <c.Icon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                      </a>
-                      <DecryptedText
-                        text={c.label}
-                        active={isActive}
-                        durationMs={1000}
-                        parentClassName={`font-heading text-black/80 text-lg transition duration-200 ${
-                          isActive
-                            ? "opacity-100 translate-x-0"
-                            : "opacity-0 -translate-x-1"
-                        }`}
-                        className="text-black"
-                        encryptedClassName="text-black/50"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+  <div className="flex flex-wrap items-center justify-center gap-5">
+    {CONTACTS.map((c) => {
+      const isActive = activeContact === c.label;
 
-          
-            </div>
+      return (
+        <a
+          key={c.label}
+          href={c.href}
+          target={c.external ? "_blank" : undefined}
+          rel={c.external ? "noreferrer" : undefined}
+          onClick={closeMenu}
+          onMouseEnter={() => setActiveContact(c.label)}
+          onMouseLeave={() => setActiveContact(null)}
+          aria-label={c.label}
+          className={[
+            "menu-meta group inline-flex items-center gap-3 cursor-pointer outline-none",
+            "text-black/80 transition-colors",
+            "rounded-full",
+            "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+            c.tw.ring,
+          ].join(" ")}
+        >
+          <span
+            className={[
+              "inline-flex h-10 w-10 items-center justify-center rounded-full",
+              "border border-black/15 bg-black/5",
+              "transition-colors duration-200",
+              c.tw.pill,
+            ].join(" ")}
+          >
+            <c.Icon
+              className={[
+                "h-5 w-5 text-black/80 transition-colors duration-200",
+                c.tw.icon,
+              ].join(" ")}
+              aria-hidden="true"
+            />
+          </span>
+
+          <DecryptedText
+            text={c.label}
+            active={isActive}
+            durationMs={1000}
+            parentClassName={[
+              "font-heading text-lg transition duration-200",
+              isActive ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-1",
+              c.tw.text,
+            ].join(" ")}
+            className={["transition-colors", c.tw.text].join(" ")}
+            encryptedClassName={["transition-colors text-black/50", c.tw.textMuted].join(" ")}
+          />
+        </a>
+      );
+    })}
+  </div>
+</div>
+
+
+            
           </div>
         </div>
       </div>
