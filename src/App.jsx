@@ -5,6 +5,8 @@ import Header from "./components/Header";
 import Hero from "./sections/Hero/Hero";
 import Projects from "./sections/Projects";
 import About from "./sections/About";
+import Contact from "./sections/Contact";
+import Footer from "./components/Footer";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -50,28 +52,12 @@ function App() {
 
       <Hero />
 
-      <section
-        id="about"
-        className="js-section about-section relative min-h-screen overflow-hidden scroll-mt-[var(--header-h)]"
-      >
-        <About />
-      </section>
+      <About />
 
-      <section
-        id="work"
-        className="js-section min-h-screen scroll-mt-[var(--header-h)]"
-      >
-        <Projects />
-      </section>
+      <Projects />
 
-      <section
-        id="contact"
-        className="js-section min-h-screen scroll-mt-[var(--header-h)]"
-      >
-        <div className="js-section-inner mx-auto max-w-6xl px-6 py-20 text-white">
-          <h2 className="text-4xl font-bold mb-8">Contact Section</h2>
-        </div>
-      </section>
+      <Contact />
+      <Footer />
     </main>
   );
 }

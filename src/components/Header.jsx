@@ -82,7 +82,9 @@ const Header = () => {
 
   const [isBlur, setIsBlur] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeContact, setActiveContact] = useState(null);
+
+  {/*Contact*/}
+ // const [activeContact, setActiveContact] = useState(null);
   const [activeSection, setActiveSection] = useState("#home");
 
   const menuBtnRef = useRef(null);
@@ -456,7 +458,7 @@ const Header = () => {
       {/* OVERLAY MENU (hidden by default to avoid flash) */}
       <div
         ref={overlayRef}
-        className="fixed inset-0 z-[60] bg-white/95 backdrop-blur-sm opacity-0 pointer-events-none"
+        className="fixed inset-0 z-[60] bg-[rgb(246,238,225)] backdrop-blur-sm opacity-0 pointer-events-none"
         onClick={closeMenu}
         role="dialog"
         aria-modal="true"
@@ -504,7 +506,7 @@ const Header = () => {
                     data-active={isActive}
                     className={[
                       "menu-link cursor-pointer font-heading relative w-fit",
-                      "text-4xl md:text-5xl lg:text-6xl font-semibold leading-[0.9] outline-none",
+                      "text-6xl md:text-7xl lg:text-8xl font-semibold leading-[0.9] outline-none",
                       "text-black",
                     ].join(" ")}
                   >
@@ -543,9 +545,10 @@ const Header = () => {
               })}
             </div>
 
-            <div className="w-2/3 lg:w-1/2 h-px bg-black/10 my-6" aria-hidden="true" />
+           {/* <div className="w-2/3 lg:w-1/2 h-px bg-black/10 my-6" aria-hidden="true" /> */}
 
 {/* CONTACTS */}
+{/*
 <div className="mt-1 flex flex-col items-center">
   <div className="menu-meta font-heading text-black/50 text-sm uppercase tracking-widest mb-3">
     Social Network
@@ -607,6 +610,8 @@ const Header = () => {
     })}
   </div>
 </div>
+*/}
+
 
 
             
