@@ -72,7 +72,8 @@ const Hero = () => {
   return (
     <section
       ref={container}
-      className="relative isolate min-h-screen overflow-hidden bg-[#F6F6F2]"
+      id="home"
+      className="js-section relative isolate min-h-screen overflow-hidden bg-[#F6F6F2]"
     >
       {/* background */}
       <div className="pointer-events-none absolute inset-0">
@@ -111,7 +112,7 @@ const Hero = () => {
       </div>
 
       {/* content (اختياري) */}
-      <div className="relative z-10 pt-28 px-[10%]">
+      <div className="js-section-inner relative z-10 pt-28 px-[10%]">
         {/* ... */}
       </div>
     </section>
